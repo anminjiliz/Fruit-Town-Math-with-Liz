@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#fff4d8">
+<title>Fruit Town Math Playground</title>
+<style>
+:root{--ink:#34304a;--cream:#fff8e9;--pink:#ff5da2;--yellow:#ffdf4f;--green:#7ee7b5;--blue:#5ed7f2;--purple:#a98bff;--shadow:0 7px 0 rgba(75,53,108,.13)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#ffdcf0}
+body{overscroll-behavior:none;touch-action:pan-y}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.app{max-width:980px;min-height:100dvh;margin:auto;padding:14px;background:radial-gradient(circle at 10% 12%,#fff1a8 0 7%,transparent 7.5%),radial-gradient(circle at 92% 22%,#ffc4e0 0 8%,transparent 8.5%),linear-gradient(145deg,#fff2f8 0%,#e5faff 48%,#fff8d9 100%);position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-weight:1000;font-size:clamp(19px,3vw,29px);color:#ff4f9a;text-shadow:1px 2px #fff}
+.sound{background:#fff;border-radius:18px;padding:10px 14px;box-shadow:var(--shadow);font-weight:800}
+.screen{display:none;animation:pop .25s ease}.screen.active{display:block}
+@keyframes pop{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:20px 10px 12px}
+.hero h1{font-size:clamp(28px,5vw,46px);margin:8px 0;color:#e77e62}
+.hero p{font-size:clamp(16px,2.5vw,21px);font-weight:700;margin:6px}
+.big-art{font-size:clamp(75px,16vw,135px);line-height:1.25;filter:drop-shadow(0 5px 0 #ffffff)}
+.panel{background:#fff;border:4px solid #fff;border-radius:28px;padding:clamp(14px,3vw,25px);box-shadow:var(--shadow);margin:14px auto;max-width:800px}
+.story{font-size:clamp(19px,3vw,27px);font-weight:900;line-height:1.4;text-align:center}
+.btn{border-radius:22px;padding:15px 24px;font-size:clamp(18px,2.8vw,23px);font-weight:1000;box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .08s;min-height:58px}
+.btn:active,.fruit:active,.shape:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.primary{background:var(--yellow)}.green{background:var(--green)}.pink{background:#ff9cc9}.blue{background:var(--blue)}.purple{background:var(--purple)}
+.center{text-align:center}.row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.level{background:#fff0a8;border-radius:22px;padding:16px 5px;font-size:clamp(17px,3vw,24px);font-weight:1000;box-shadow:var(--shadow)}
+.level small{display:block;font-size:13px;margin-top:5px}.level:disabled{opacity:.45;filter:grayscale(.5)}
+.progress{height:13px;background:#e9e9e9;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#81c99b;width:0;transition:width .3s}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:1000;font-size:17px;gap:8px;flex-wrap:wrap}
+.tag{background:#fff;border-radius:15px;padding:8px 12px}
+.prompt{font-size:clamp(23px,4vw,34px);font-weight:1000;text-align:center;margin:12px 0}
+.customer{font-size:clamp(62px,12vw,95px);text-align:center;line-height:1.15}
+.order{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(2px,1.2vw,12px);font-size:clamp(38px,7vw,64px);font-weight:1000;text-align:center;background:#fff4c9;border-radius:20px;padding:12px 8px;margin:10px auto;width:100%;max-width:850px;white-space:nowrap;overflow:hidden;box-sizing:border-box}
+.order-fruit{display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;min-width:0;line-height:1}
+.choices{display:flex;justify-content:center;gap:clamp(10px,3vw,22px);flex-wrap:wrap;margin:18px 0}
+.fruit{background:#fff;border:4px solid #fff;border-radius:25px;min-width:105px;min-height:110px;padding:10px;box-shadow:var(--shadow);font-size:clamp(48px,9vw,70px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fruit span{font-size:15px;font-weight:900;margin-top:4px}
+.basket{background:#fff5d8;border:4px dashed #eab65a;border-radius:24px;min-height:105px;padding:12px;text-align:center;font-size:clamp(34px,6vw,48px);margin:10px auto;max-width:650px}
+.basket-label{font-size:15px;font-weight:900;color:#8c7049}
+.feedback{min-height:38px;text-align:center;font-size:clamp(18px,3vw,24px);font-weight:1000;color:#429b67}
+.shapes{display:flex;justify-content:center;gap:clamp(14px,4vw,30px);flex-wrap:wrap;margin:20px 0}
+.shape{background:#fff;border:4px solid #fff;border-radius:24px;width:clamp(120px,24vw,180px);height:clamp(120px,24vw,180px);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.shape svg{width:72%;height:72%}.shape small{font-size:15px;font-weight:900}
+.hint{font-size:clamp(19px,3vw,25px);font-weight:1000;text-align:center;background:#dff8ff;border-radius:18px;padding:12px}
+.mini{font-size:15px;font-weight:800;color:#687486}
+.footer{text-align:center;font-size:12px;color:#78818d;margin:18px 0 4px}
+.mascot{position:fixed;right:12px;bottom:12px;z-index:5;width:76px;height:92px;border-radius:28px;background:#fff8df;border:3px solid #fff;box-shadow:0 5px 0 rgba(67,74,91,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:floaty 2.8s ease-in-out infinite;pointer-events:none}
+.mascot-face{font-size:38px;line-height:1}.mascot-wings{position:absolute;top:1px;font-size:19px}.mascot-name{font-size:11px;font-weight:1000;color:#9a76c9;margin-top:3px}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:17px;border-radius:3px;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.1}}
+.repeat-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.fruit-focus{margin:14px auto 8px;width:clamp(130px,25vw,185px);height:clamp(130px,25vw,185px);border-radius:34px;background:#fff0a8;border:5px solid #fff;box-shadow:0 7px 0 #f5c95a;display:flex;align-items:center;justify-content:center;font-size:clamp(78px,15vw,112px);position:relative}
+.shape-clue{min-height:42px;text-align:center;font-size:clamp(19px,3vw,24px);font-weight:1000;color:#8a56cb}
+.shape-choice{background:#fff;border:4px solid #fff;border-radius:26px;width:clamp(112px,22vw,160px);height:clamp(112px,22vw,160px);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.shape-choice svg{width:74%;height:74%}.shape-choice small{font-size:13px;font-weight:1000}
+.shape-choice.selected{border-color:#63d9a0;background:#eafff3}
+.mascot{width:90px;height:104px;border-radius:30px;background:#fff;border:4px solid #fff;box-shadow:0 5px 0 #f3a8d0}
+.mascot-face{font-size:48px;line-height:1}.mascot-wings{font-size:21px}.mascot-name{font-size:12px;color:#e64b9b}
+.sticker{position:absolute;font-size:24px;pointer-events:none}
+@media(max-width:520px){.app{padding:10px}.levels{gap:7px}.level{padding:13px 2px}.panel{border-radius:22px}.fruit{min-width:90px;min-height:96px}}
+
+
+.shape-hint-tools{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px auto 16px}
+.shape-hint-button{border:3px solid #fff;background:linear-gradient(135deg,#ffe66d,#ffb6d9);color:#56375f;border-radius:999px;padding:11px 20px;font-size:1rem;font-weight:900;box-shadow:0 5px 0 #d78ab4,0 7px 14px #b66a9b35;cursor:pointer;transition:transform .15s,opacity .15s}
+.shape-hint-button:active{transform:translateY(3px);box-shadow:0 2px 0 #d78ab4}
+.shape-hint-button:disabled{opacity:.48;filter:grayscale(.35);cursor:default;box-shadow:none}
+.shape-hint-note{font-size:.9rem;font-weight:800;color:#805b91;background:#fff5fc;border:2px dashed #e9b7dc;border-radius:18px;padding:8px 12px}
+.hint-fruit-pulse{animation:fruitHintPulse .65s ease-in-out 2}@keyframes fruitHintPulse{50%{transform:scale(1.1);filter:drop-shadow(0 0 15px #ffcf4a)}}\n.shape-choice.hint-dim{opacity:.24;filter:grayscale(.8);transform:scale(.96)}
+.shape-choice.hint-glow{animation:hintGlow .9s ease-in-out infinite alternate;outline:5px solid #ffcf4a;outline-offset:3px;box-shadow:0 0 0 9px #ffeaa855,0 0 25px #ffcf4a}
+@keyframes hintGlow{from{transform:scale(1)}to{transform:scale(1.07)}}
+
+.game-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:760px;margin:18px auto}
+.game-card{position:relative;min-height:245px;border:5px solid #fff;border-radius:30px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 0 rgba(75,53,108,.14);transition:transform .15s}
+.game-card:active:not(:disabled){transform:translateY(4px)}
+.market-card{background:linear-gradient(145deg,#fff0a8,#ffb9d8)}
+.shape-card{background:linear-gradient(145deg,#d9f8ff,#d9c8ff)}
+.game-card strong{font-size:clamp(21px,3vw,29px);font-weight:1000}
+.game-card small{font-size:clamp(14px,2vw,17px);font-weight:800}
+.game-card-art{font-size:clamp(48px,8vw,76px)}
+.game-card-status{background:#fff;border-radius:20px;padding:9px 13px;font-weight:1000;font-size:14px}
+.game-card.locked{filter:saturate(.55);opacity:.78;cursor:not-allowed}
+@media(max-width:560px){.game-hub{grid-template-columns:1fr}.game-card{min-height:190px}}
+
+.count-display{font-size:clamp(24px,4vw,34px);font-weight:1000;text-align:center;color:#e45b97;background:#fff0f7;border:3px solid #fff;border-radius:20px;padding:10px;margin:10px auto;max-width:500px}
+.fruit.chosen{border-color:#68cf9a;background:#edfff5;opacity:.72}
+.addition-groups{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);margin:20px auto;flex-wrap:wrap}
+.addition-group{background:#fff5d8;border:4px dashed #efc66b;border-radius:24px;padding:14px;min-width:120px;min-height:115px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.group-fruits,.combined-fruits{font-size:clamp(38px,7vw,58px);min-height:58px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.plus-sign{font-size:clamp(35px,7vw,55px);font-weight:1000;color:#e76b9c}
+.combined-area{margin:18px auto 4px;padding:16px;background:#effcff;border:4px solid #fff;border-radius:24px;text-align:center}
+.number-options{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto}
+.number-option{width:70px;height:70px;border-radius:22px;background:#fff;border:4px solid #fff;box-shadow:var(--shadow);font-size:32px;font-weight:1000}
+.number-option:disabled{opacity:.65}
+@media(max-width:520px){.addition-group{min-width:105px;padding:10px}.number-option{width:62px;height:62px}}
+
+.order{min-height:112px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:clamp(54px,11vw,88px);line-height:1.2}
+.fruit{font-size:clamp(58px,10vw,78px);min-width:112px;min-height:116px}
+.fruit span{display:none}
+.compare-groups{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,20px);margin:24px auto;flex-wrap:wrap}
+.compare-basket{background:#fff5d8;border:5px solid #fff;border-radius:28px;box-shadow:var(--shadow);min-width: min(38vw,260px);min-height:190px;padding:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.compare-basket:disabled{opacity:.7}
+.compare-basket.correct-choice{border-color:#68cf9a;background:#edfff5}
+.compare-label{font-size:clamp(19px,3vw,24px);font-weight:1000}
+.compare-fruits{font-size:clamp(38px,7vw,58px);line-height:1.35;max-width:240px;overflow-wrap:anywhere}
+.compare-vs{font-size:20px;font-weight:1000;color:#9a76c9}
+.top-controls{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.top-controls{justify-content:flex-start}.compare-basket{min-width:40%;min-height:160px;padding:10px}}
+\n
+.visual-prompt{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center}
+.visual-prompt .prompt-art{font-size:clamp(42px,8vw,64px);line-height:1}
+.visual-prompt .prompt-copy{font-size:clamp(21px,3.5vw,30px);font-weight:1000}
+.order{background:#fff4c9;border:3px solid #fff0a8;min-height:125px}
+.basket.drop-ready{border-color:#68cf9a;background:#eafff3;transform:scale(1.02)}
+.fruit{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.fruit.dragging{opacity:.3}
+.drag-ghost{position:fixed;z-index:1000;pointer-events:none;font-size:64px;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 4px #0003)}
+.compare-fruits{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;max-width:250px}
+.compare-fruits .mix-fruit{display:inline-flex;align-items:center;justify-content:center;font-size:clamp(34px,6vw,52px);min-width:42px}
+.target-fruit{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff0f7;border:3px solid #fff;border-radius:20px;padding:9px 16px;margin:12px auto;max-width:420px}
+.target-fruit .target-icon{font-size:clamp(42px,7vw,58px)}
+.target-fruit .target-text{font-size:clamp(20px,3vw,26px);font-weight:1000}
+.level small{line-height:1.45}
+@media(max-width:520px){.drag-ghost{font-size:58px}}
+
+
+.basket-dropzone{position:relative;width:min(100%,520px);height:260px;margin:8px auto 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:0;border-radius:0;background:transparent;transition:transform .15s;touch-action:pan-y}
+.basket-dropzone .basket-label{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:clamp(18px,3vw,24px);font-weight:1000;color:#8c7049;z-index:3}
+.basket-picture{font-size:clamp(145px,24vw,205px);line-height:1;filter:drop-shadow(0 8px 2px #9c6a2b38);transform:scaleX(1.25);position:absolute;bottom:-8px;z-index:1}
+.basket-fruit-pile{position:absolute;bottom:70px;left:10%;right:10%;min-height:70px;display:flex;align-items:flex-end;justify-content:center;gap:5px;flex-wrap:wrap;font-size:clamp(36px,6vw,52px);z-index:2;pointer-events:none}
+.basket-dropzone.drop-ready{transform:scale(1.05);filter:drop-shadow(0 0 16px #68cf9a)}
+.basket-dropzone.drop-ready .basket-label{color:#279b65}
+.order{background:#fff4c9;border:3px solid #fff0a8}
+
+
+#marketChoices.choices{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(88px,118px));
+ justify-content:center;
+ align-items:stretch;
+ gap:14px;
+ width:min(100%,430px);
+ margin:18px auto 12px;
+}
+#marketChoices .fruit{
+ width:100%;
+ min-width:0;
+ min-height:112px;
+ aspect-ratio:1/1;
+ margin:0;
+ padding:8px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:24px;
+}
+#marketChoices .fruit:disabled{opacity:.42;filter:grayscale(.25)}
+@media(max-width:390px){
+ #marketChoices.choices{grid-template-columns:repeat(3,minmax(76px,1fr));gap:9px}
+ #marketChoices .fruit{min-height:88px;font-size:52px}
+}
+
+
+.target-fruit[hidden]{display:none!important}
+
+
+.feedback.wrong-feedback{
+ color:#b85b72;
+ background:#fff0f2;
+ border:2px solid #ffc4cf;
+ border-radius:16px;
+ padding:9px 14px;
+ margin:10px auto 0;
+ width:fit-content;
+ max-width:100%;
+ animation:wrongNudge .28s ease;
+}
+@keyframes wrongNudge{
+ 0%,100%{transform:translateX(0)}
+ 25%{transform:translateX(-5px)}
+ 75%{transform:translateX(5px)}
+}
+
+
+\n
+.hint-helper{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px auto 8px}
+.hint-button{background:#f2eaff;color:#7046a8;border:3px solid #fff;border-radius:18px;padding:10px 18px;font-size:clamp(16px,2.5vw,20px);font-weight:1000;box-shadow:0 4px 0 rgba(92,67,130,.14);cursor:pointer}
+.hint-button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(92,67,130,.14)}
+.hint-bubble{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff8df;border:3px solid #ffe59b;border-radius:20px;padding:12px 16px;max-width:620px;width:100%;box-sizing:border-box;color:#55416f;font-size:clamp(16px,2.4vw,20px);font-weight:900;line-height:1.45;animation:hintAppear .25s ease}
+.hint-bubble[hidden]{display:none}
+.hint-mimi{font-size:42px;flex:0 0 auto}
+@keyframes hintAppear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+\n
+.hint-helper{display:flex;justify-content:center;margin:12px auto 8px}
+.hint-button{background:#fff2a8;color:#624b18;border:3px solid #fff;border-radius:999px;padding:9px 20px;font-size:clamp(16px,2.4vw,20px);font-weight:1000;box-shadow:0 4px 0 #e8c95c;cursor:pointer}
+.hint-button:active{transform:translateY(2px);box-shadow:0 2px 0 #e8c95c}
+.hint-button:disabled{opacity:.42;filter:grayscale(.65);cursor:default;transform:none}
+.hint-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;margin-left:4px;border-radius:999px;background:#fff;color:#805b25;font-size:.82em}
+.hint-target{background:#d9f8df!important;border:5px solid #35bd73!important;box-shadow:0 0 0 5px #b7f0c9,0 0 22px #54cf87!important;animation:hintTargetPulse .8s ease-in-out infinite alternate;position:relative;z-index:1}
+.hint-muted{opacity:.35!important;filter:grayscale(.7)!important}
+@keyframes hintTargetPulse{from{transform:scale(1)}to{transform:scale(1.035)}}
+
+
+.footer-tools{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.teacher-mode-btn{font:inherit;font-size:12px;font-weight:900;color:#7b7188;background:#fff;border:1px solid #e6dfed;border-radius:999px;padding:5px 11px;cursor:pointer;box-shadow:0 2px 0 #e8e3ed}
+.teacher-mode-btn.active{background:#e9fff0;color:#24834c;border-color:#9eddb6;box-shadow:0 2px 0 #b8e8c9}
+
+
+/* Home screen game thumbnails only */
+.game-card-art.market-art,.game-card-art.compare-art{width:min(100%,330px);height:112px;position:relative;display:flex;align-items:center;justify-content:center;font-size:initial;line-height:1}
+.market-fruit-pair{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:clamp(32px,5vw,48px);white-space:nowrap;display:flex;align-items:center;gap:9px}
+.tiny-arrow{font-size:.65em;color:#d8783f}
+.market-basket{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:clamp(47px,7vw,66px);filter:drop-shadow(0 4px 1px #a56b4530)}
+.market-hand{position:absolute;right:23%;bottom:3px;font-size:clamp(26px,4vw,36px);transform:rotate(-18deg);filter:drop-shadow(0 2px 1px #fff)}
+.compare-art{gap:10px}
+.mini-basket{height:72px;width:104px;border-radius:17px 17px 23px 23px;background:#fff9e8;border:3px solid #fff;box-shadow:0 4px 0 #d8c8a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.mini-basket span{font-size:clamp(20px,3vw,27px);white-space:nowrap;letter-spacing:-5px}
+.mini-basket b{font-size:14px;color:#624b85;background:#f0e6ff;border-radius:20px;padding:2px 9px}
+.compare-symbol{font-size:17px;font-weight:1000;color:#9165c1;background:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.compare-question{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:1000;color:#705b98;background:#fff;border-radius:20px;padding:4px 10px;white-space:nowrap;box-shadow:0 2px 0 #ddd2ee}
+@media(max-width:560px){.game-card-art.market-art,.game-card-art.compare-art{height:96px}.mini-basket{width:92px;height:64px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top"><div class="brand">🌈 Fruit Town Math</div><div class="row top-controls" style="gap:6px"><button class="sound" id="backBtn" onclick="goBack()" hidden>← Back</button><button class="sound" id="bgmBtn" onclick="toggleBgm()">🎵 Music On</button><button class="sound" id="sfxBtn" onclick="toggleSfx()">✨ Sound On</button><button class="sound" id="voiceBtn" onclick="toggleVoice()">🗣️ Voice On</button></div></div>
+
+ <section class="screen active" id="home">
+  <div class="hero"><div class="big-art">🍎🍌🍊</div><h1>Fruit Town Math Playground</h1><p>Let’s play two fun games!</p></div>
+  <div class="game-hub">
+   <button class="game-card market-card" onclick="openMarket()">
+    <span class="game-card-art market-art" aria-hidden="true">
+     <span class="market-fruit-pair">🍎 <span class="tiny-arrow">➜</span> 🍌</span>
+     <span class="market-basket">🧺</span>
+     <span class="market-hand">👆</span>
+    </span>
+    <strong>Find & Count the Fruits</strong><small>Drag the matching fruits into the basket</small><span class="game-card-status" id="marketHubStatus">🔓 Play</span>
+   </button>
+   <button class="game-card shape-card locked" id="shapeHubCard" onclick="openShape()" disabled>
+    <span class="game-card-art compare-art" aria-hidden="true">
+     <span class="mini-basket left-mini"><span>🍎🍎</span><b>2</b></span>
+     <span class="compare-symbol">VS</span>
+     <span class="mini-basket right-mini"><span>🍎🍎🍎</span><b>3</b></span>
+    </span>
+    <strong>Which Has More?</strong><small>Compare the number of fruits in two baskets</small><span class="game-card-status" id="shapeHubStatus">🔒 Complete Fruit Market first</span>
+   </button>
+  </div>
+ </section>
+
+ <section class="screen" id="marketIntro">
+  <div class="hero"><div class="big-art">🧑‍🍳🧺🍓</div><h1>Fruit Market</h1></div>
+  <div class="panel"><div class="repeat-row"><button class="sound" onclick="repeatCurrent()">🔊 Listen Again</button></div><div class="story">The fruit shop is very busy! 🍎<br>A customer has ordered some fruit.<br>Can you put the right fruits in the basket?</div>
+   <div class="row" style="margin-top:18px"><button class="btn green" onclick="show('marketLevels')">Let’s Help! 💚</button></div>
+  </div>
+ </section>
+
+ <section class="screen" id="marketLevels">
+  <div class="hero"><div class="big-art">🍎 🧺 🍌</div><h1>Find & Count the Fruits</h1><p>Choose a level!</p></div>
+  <div class="panel"><div class="levels" id="marketLevelButtons"></div><div class="row" style="margin-top:20px"><button class="btn pink" onclick="show('home')">⌂ Game Menu</button></div></div>
+ </section>
+
+ <section class="screen" id="marketGame">
+  <div class="panel">
+   <div class="hud"><span class="tag" id="marketLevelTag">Level 1</span><span class="tag" id="marketTaskTag">1 / 3</span><span class="tag">⭐ <b id="marketScore">0</b></span></div>
+   <div class="progress"><span id="marketProgress"></span></div>
+   <div class="repeat-row"><button class="sound" onclick="repeatCurrent()">🔊 Listen Again</button></div>
+   <div class="visual-prompt"><span class="prompt-art">🧺👀</span><span class="prompt-copy">Drag the matching fruits<br>into the basket!</span></div>
+   <div class="order" id="marketOrder" aria-label="Fruits to find"></div>
+   <div class="basket-dropzone" id="dropBasket">
+    <div class="basket-label">⬇️ Drop the fruits here!</div>
+    <div class="basket-fruit-pile" id="basketItems"></div>
+    <div class="basket-picture" aria-hidden="true">🧺</div>
+   </div>
+   <div class="count-display" id="marketCount">0 fruits in the basket!</div>
+   <div class="choices" id="marketChoices"></div>
+   <div class="hint-helper"><button class="hint-button" id="marketHintBtn" onclick="showMimiHint('market')" aria-label="Show hint">❕ Hint <span class="hint-count" id="marketHintCount">2</span></button></div>
+   <div class="feedback" id="marketFeedback" aria-live="polite"></div>
+   <div class="row"><button class="btn pink" id="undoFruitBtn" onclick="removeOneFruit()">↶ Remove One Fruit</button></div>
+  </div>
+ </section>
+
+ <section class="screen" id="marketWin">
+  <div class="hero"><div class="big-art">🎉🍎🏆</div><h1>Fruit Market Helper!</h1></div>
+  <div class="panel center"><div class="story" id="marketWinText">Great job!</div><div class="row" style="margin-top:20px"><button class="btn green" onclick="nextMarket()" >Next Level ➜</button></div></div>
+ </section>
+
+ <section class="screen" id="shapeIntro">
+  <div class="hero"><div class="big-art">🍎🍎  🍌🍌</div><h1>Which Has More?</h1></div>
+  <div class="panel"><div class="repeat-row"><button class="sound" onclick="repeatCurrent()">🔊 Listen Again</button></div><div class="story">There are fruits in two baskets!<br>Find which basket has more.</div>
+   <div class="row" style="margin-top:18px"><button class="btn purple" onclick="show('shapeLevels')">Let’s Start!</button></div>
+  </div>
+ </section>
+
+ <section class="screen" id="shapeLevels">
+  <div class="hero"><div class="big-art">🍎🍎  🍌🍌</div><h1>Which Has More?</h1><p>Choose a level!</p></div>
+  <div class="panel"><div class="levels" id="shapeLevelButtons"></div><div class="row" style="margin-top:20px"><button class="btn pink" onclick="show('home')">Game Menu</button></div></div>
+ </section>
+
+ <section class="screen" id="shapeGame">
+  <div class="panel">
+   <div class="hud"><span class="tag" id="shapeLevelTag">Level 1</span><span class="tag" id="shapeTaskTag">1 / 3</span><span class="tag">⭐ <b id="shapeScore">0</b></span></div>
+   <div class="progress"><span id="shapeProgress"></span></div>
+   <div class="repeat-row"><button class="sound" onclick="repeatCurrent()">🔊 Listen Again</button></div>
+   <div class="visual-prompt"><span class="prompt-art">👀</span><span class="prompt-copy" id="shapePrompt">Which basket has more fruits?</span></div>
+   <div class="target-fruit" id="targetFruit" hidden><span class="target-icon" id="targetFruitIcon">🍇</span><span class="target-text" id="targetFruitText">Where are there more grapes?</span></div>
+   <div class="compare-groups">
+    <button class="compare-basket" id="leftBasket" onclick="answerCompare('left')" aria-label="Left basket">
+     <span class="compare-label">⬅️ Left Basket</span><span class="compare-fruits" id="leftFruits"></span>
+    </button>
+    <div class="compare-vs">OR</div>
+    <button class="compare-basket" id="rightBasket" onclick="answerCompare('right')" aria-label="Right basket">
+     <span class="compare-label">Right Basket ➡️</span><span class="compare-fruits" id="rightFruits"></span>
+    </button>
+   </div>
+   <div class="row" id="sameChoiceRow"><button class="btn purple" onclick="answerCompare('same')">They’re the Same!</button></div>
+   <div class="hint-helper"><button class="hint-button" id="shapeHintBtn" onclick="showMimiHint('shape')" aria-label="Show hint">❕ Hint <span class="hint-count" id="shapeHintCount">2</span></button></div>
+   <div class="feedback" id="shapeFeedback" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section class="screen" id="shapeWin">
+  <div class="hero"><div class="big-art">🏆🍎🎉</div><h1>Fruit Comparing Champion!</h1></div>
+  <div class="panel center"><div class="story" id="shapeWinText">You compared all the fruits!<br>Fantastic work! 🎉</div><div class="row" style="margin-top:20px"><button class="btn primary" onclick="show('shapeLevels')" >Next Level</button><button class="btn pink" onclick="show('home')">Game Menu</button></div></div>
+ </section>
+<div class="footer footer-tools"><span>Fruit Math Fun for Little Hands</span><button class="teacher-mode-btn" id="teacherModeBtn" onclick="toggleTeacherMode()">Teacher</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let bgmOn=true,sfxOn=true,voiceOn=true,audioCtx=null,bgTimer=null,lastSpoken='';
+let marketLevel=1,marketTask=0,marketScore=0,basket=[],currentOrder=null,marketTaskTimer=null,marketTaskComplete=false;
+let shapeLevel=1,shapeTask=0,shapeScore=0,marketUnlocked=1,shapeUnlocked=1,marketDone=false,shapeDone=false;
+let screenHistory=[];let dragState=null;
+let marketHintsLeft=2,shapeHintsLeft=2,teacherMode=false;
+const fruits=[{e:'🍎',n:'apple'},{e:'🍌',n:'banana'},{e:'🍊',n:'orange'},{e:'🍓',n:'strawberry'},{e:'🍐',n:'pear'},{e:'🍇',n:'grapes'}];
+const numberWords=['','one','two','three','four','five','six'];
+function shuffleFruitSet(){
+ for(let i=fruits.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [fruits[i],fruits[j]]=[fruits[j],fruits[i]];
+ }
+}
+const marketData={
+ 1:[{f:0,n:2},{f:1,n:1},{f:2,n:3}],
+ 2:[
+  {multi:[{f:0,n:2},{f:1,n:1}]},
+  {multi:[{f:3,n:2},{f:4,n:1}]},
+  {multi:[{f:5,n:2},{f:2,n:2}]}
+ ],
+ 3:[
+  {multi:[{f:0,n:2},{f:1,n:2}]},
+  {multi:[{f:2,n:2},{f:3,n:2}]},
+  {multi:[{f:4,n:2},{f:5,n:2}]}
+ ]
+};
+const compareData={
+ 1:[
+  {left:1,right:2,f:0},{left:3,right:1,f:1},{left:2,right:3,f:2}
+ ],
+ 2:[
+  {target:5,leftMix:[1,0,2,2,1,1],rightMix:[2,1,1,1,0,0]},
+  {target:3,leftMix:[1,2,2,1,1,0],rightMix:[1,1,1,2,0,0]},
+  {target:4,leftMix:[2,1,1,1,2,0],rightMix:[1,2,1,1,1,1]}
+ ],
+ 3:[
+  {target:0,leftMix:[3,1,1,2,0,1],rightMix:[2,2,1,1,1,1]},
+  {target:2,leftMix:[1,2,4,1,1,0],rightMix:[2,1,2,2,1,1]},
+  {target:1,leftMix:[2,4,1,1,1,1],rightMix:[1,2,2,3,1,0]}
+ ]
+};
+function speak(text){
+ lastSpoken=text;
+ if(!voiceOn||!('speechSynthesis'in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.96;u.pitch=1.2;u.volume=1;speechSynthesis.speak(u);
+}
+function speakParts(parts){
+ lastSpoken=parts.join(' ');
+ if(!voiceOn||!('speechSynthesis'in window))return;
+ speechSynthesis.cancel();
+ parts.forEach(part=>{const u=new SpeechSynthesisUtterance(part);u.lang='en-US';u.rate=.86;u.pitch=1.08;u.volume=1;speechSynthesis.speak(u)});
+}
+function toggleVoice(){
+ voiceOn=!voiceOn;$('voiceBtn').textContent=voiceOn?'🗣️ Voice On':'🤫 Voice Off';
+ if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();
+ else if(lastSpoken)speak(lastSpoken);
+}
+function repeatCurrent(){
+ if(lastSpoken)speak(lastSpoken);
+}
+function speakMarketOrder(){}
+function speakComparePrompt(){}
+function clearHintHighlight(){
+ document.querySelectorAll('.hint-target,.hint-muted').forEach(el=>el.classList.remove('hint-target','hint-muted'));
+}
+function updateHintCounter(game){
+ const left=game==='market'?marketHintsLeft:shapeHintsLeft;
+ const btn=$(game==='market'?'marketHintBtn':'shapeHintBtn');
+ const count=$(game==='market'?'marketHintCount':'shapeHintCount');
+ if(count)count.textContent=left;
+ if(btn)btn.disabled=left<=0;
+}
+function showMimiHint(game){
+ const left=game==='market'?marketHintsLeft:shapeHintsLeft;
+ if(left<=0)return;
+ if(game==='market')marketHintsLeft--;else shapeHintsLeft--;
+ updateHintCounter(game);
+ clearHintHighlight();
+ if(game==='market'){
+  const needed=(currentOrder.multi||[currentOrder]).map(o=>o.f);
+  document.querySelectorAll('#marketChoices .fruit').forEach(btn=>{
+   const id=Number(btn.id.split('-')[1]);
+   btn.classList.add(needed.includes(id)?'hint-target':'hint-muted');
+  });
+ }else{
+  const d=compareData[shapeLevel][shapeTask];
+  const counts=targetCounts(d);
+  const equal=counts.left===counts.right;
+  const answer=equal?'same':(counts.left>counts.right?'left':'right');
+  if(answer==='same'){
+   $('sameChoiceRow').querySelector('button').classList.add('hint-target');
+   $('leftBasket').classList.add('hint-muted');
+   $('rightBasket').classList.add('hint-muted');
+  }else{
+   $(answer==='left'?'leftBasket':'rightBasket').classList.add('hint-target');
+   $(answer==='left'?'rightBasket':'leftBasket').classList.add('hint-muted');
+  }
+ }
+}
+function audio(){
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;
+}
+function tone(freq,dur,type='sine',vol=.08,delay=0){
+ if(!sfxOn)return;
+ try{let c=audio(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,c.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+delay+dur);o.connect(g);g.connect(c.destination);o.start(c.currentTime+delay);o.stop(c.currentTime+delay+dur)}catch(e){}
+}
+function correct(){tone(660,.14);tone(880,.2,'sine',.07,.13)}
+function wrong(){tone(330,.12,'triangle',.055);tone(220,.2,'triangle',.05,.14)}
+function showWrongFeedback(id,message){const el=$(id);el.textContent='🌱 '+message;el.classList.remove('wrong-feedback');void el.offsetWidth;el.classList.add('wrong-feedback');wrong();}
+function toggleBgm(){
+ bgmOn=!bgmOn;$('bgmBtn').textContent=bgmOn?'🎵 Music On':'🎵 Music Off';
+ if(bgmOn)startBgm();else stopBgm();
+}
+function toggleSfx(){
+ sfxOn=!sfxOn;$('sfxBtn').textContent=sfxOn?'✨ Sound On':'✨ Sound Off';
+ if(sfxOn)correct();
+}
+function startBgm(){
+ if(!bgmOn||bgTimer)return;
+ // 밝고 경쾌한 C장조 아르페지오 멜로디와 가벼운 베이스 반주
+ const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,
+               523.25,659.25,783.99,1046.5,880,783.99,698.46,587.33];
+ const bass=[130.81,130.81,164.81,164.81,174.61,174.61,146.83,146.83];
+ let step=0;
+ const playNote=(frequency,duration,volume,wave='sine',when=0)=>{
+  const c=audio(),o=c.createOscillator(),g=c.createGain();
+  o.type=wave;o.frequency.setValueAtTime(frequency,c.currentTime+when);
+  g.gain.setValueAtTime(.0001,c.currentTime+when);
+  g.gain.exponentialRampToValueAtTime(volume,c.currentTime+when+.025);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+when+duration);
+  o.connect(g);g.connect(c.destination);o.start(c.currentTime+when);o.stop(c.currentTime+when+duration+.02);
+ };
+ bgTimer=setInterval(()=>{
+  if(!bgmOn)return;
+  try{
+   const i=step%melody.length;
+   playNote(melody[i],.24,.042,'triangle');
+   // 반짝이는 높은 음을 살짝 얹어 동요처럼 경쾌하게
+   if(i%2===0)playNote(melody[i]*2,.12,.012,'sine',.035);
+   // 4박마다 부드러운 저음 반주
+   if(i%4===0)playNote(bass[Math.floor(i/2)%bass.length],.34,.026,'sine');
+   step++;
+  }catch(e){}
+ },300);
+}
+function stopBgm(){clearInterval(bgTimer);bgTimer=null}
+function celebrate(){
+ let layer=document.createElement('div');layer.className='confetti';document.body.appendChild(layer);
+ const colors=['#ff7f91','#ffd45c','#83c8ee','#82c99b','#b6a0ed','#ffad66'];
+ for(let i=0;i<70;i++){let bit=document.createElement('i');bit.style.left=Math.random()*100+'%';bit.style.background=colors[i%colors.length];bit.style.animationDelay=(Math.random()*.7)+'s';layer.appendChild(bit)}
+ setTimeout(()=>layer.remove(),2600);
+ const cheers=['Good job!','Well done!','Great job!','Awesome!','Fantastic!','You did it!'];
+ speak(cheers[Math.floor(Math.random()*cheers.length)]);
+ correct();
+}
+function show(id){
+ const active=document.querySelector('.screen.active');
+ if(id==='home')screenHistory=[];
+ else if(active&&active.id!==id)screenHistory.push(active.id);
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ $(id).classList.add('active');
+ $('backBtn').hidden=id==='home';
+}
+function goBack(){
+ const current=document.querySelector('.screen.active')?.id;
+ let previous=screenHistory.pop();
+ if(!previous||previous===current)previous='home';
+ if('speechSynthesis'in window)speechSynthesis.cancel();
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ $(previous).classList.add('active');
+ $('backBtn').hidden=previous==='home';
+}
+document.addEventListener('pointerdown',()=>{if(bgmOn){audio();startBgm()}},{once:true});
+
+function toggleTeacherMode(){
+ teacherMode=!teacherMode;
+ if(teacherMode){
+  marketUnlocked=3;shapeUnlocked=3;marketDone=true;
+  $('teacherModeBtn').classList.add('active');
+  $('teacherModeBtn').textContent='Teacher ✓';
+ }else{
+  $('teacherModeBtn').classList.remove('active');
+  $('teacherModeBtn').textContent='Teacher';
+ }
+ renderLevels();
+
+}
+function renderLevels(){
+ $('marketLevelButtons').innerHTML=[1,2,3].map(n=>`<button class="level" ${!teacherMode&&n>marketUnlocked?'disabled':''} onclick="startMarket(${n})">${!teacherMode&&n>marketUnlocked?'🔒':'🍎'}<br>Level ${n}<small>${['🍎 Count one kind of fruit','🍎🍌 Count two kinds of fruit','🍓🍐 Count mixed fruits'][n-1]}</small></button>`).join('');
+ $('shapeLevelButtons').innerHTML=[1,2,3].map(n=>`<button class="level" ${!teacherMode&&(!marketDone||n>shapeUnlocked)?'disabled':''} onclick="startShape(${n})">${!teacherMode&&(!marketDone||n>shapeUnlocked)?'🔒':'🔎'}<br>Level ${n}<small>${['🍊 Count matching fruits','🍇 Compare mixed fruits','🍎 Find which has more'][n-1]}</small></button>`).join('');
+ $('shapeHubCard').disabled=!teacherMode&&!marketDone;$('shapeHubCard').classList.toggle('locked',!teacherMode&&!marketDone);
+ $('shapeHubStatus').textContent=teacherMode?'🔓 All Levels Unlocked':(marketDone?'🔓 Play':'🔒 Complete Fruit Market first');
+ $('marketHubStatus').textContent=marketDone?'⭐ Completed! Play Again':'🔓 Play';
+}
+function openMarket(){renderLevels();show('marketIntro')}
+function openShape(){if(!teacherMode&&!marketDone)return;renderLevels();show('shapeIntro')}
+function startMarket(level){
+ if(!teacherMode&&level>marketUnlocked)return;
+ shuffleFruitSet();
+ if(marketTaskTimer)clearTimeout(marketTaskTimer);
+ marketLevel=level;marketTask=0;marketScore=0;marketHintsLeft=2;updateHintCounter('market');show('marketGame');loadMarketTask();
+}
+function loadMarketTask(){
+ clearHintHighlight();
+ if(marketTaskTimer)clearTimeout(marketTaskTimer);
+ basket=[];marketTaskComplete=false;currentOrder=marketData[marketLevel][marketTask];
+ $('marketLevelTag').textContent='Level '+marketLevel;$('marketTaskTag').textContent=(marketTask+1)+' / 3';$('marketScore').textContent=marketScore;
+ $('marketProgress').style.width=(marketTask/3*100)+'%';
+ const orders=currentOrder.multi||[currentOrder];
+ $('marketOrder').innerHTML=orders.flatMap(o=>Array.from({length:o.n},()=>`<span class="order-fruit">${fruits[o.f].e}</span>`)).join('');
+ $('marketOrder').setAttribute('aria-label',orders.map(o=>fruits[o.f].n+' '+o.n+' fruits').join(', '));
+ const available=[...new Set(orders.map(o=>o.f))];
+ const distract=fruits.map((f,i)=>i).filter(i=>!available.includes(i)).sort(()=>Math.random()-.5).slice(0,Math.max(0,5-available.length));
+ const choices=[...available,...distract].sort(()=>Math.random()-.5);
+ $('marketChoices').innerHTML=choices.map(i=>`<button class="fruit" id="marketFruit-${i}" onpointerdown="beginFruitDrag(event,${i})" aria-label="${fruits[i].n}">${fruits[i].e}</button>`).join('');
+ updateBasket();$('marketFeedback').textContent='';$('marketFeedback').classList.remove('wrong-feedback');$('marketCount').textContent='0 fruits';
+ speakMarketOrder();
+}
+function beginFruitDrag(ev,i){
+ if(marketTaskComplete)return;
+ if(ev.button!==undefined&&ev.button!==0)return;
+ ev.preventDefault();
+ const btn=ev.currentTarget;
+ if(btn.disabled)return;
+ dragState={id:i,pointerId:ev.pointerId,source:btn,ghost:document.createElement('div')};
+ dragState.ghost.className='drag-ghost';dragState.ghost.textContent=fruits[i].e;
+ document.body.appendChild(dragState.ghost);
+ btn.classList.add('dragging');
+ moveFruitGhost(ev.clientX,ev.clientY);
+ try{btn.setPointerCapture(ev.pointerId)}catch(e){}
+}
+function moveFruitGhost(x,y){
+ if(!dragState)return;
+ dragState.ghost.style.left=x+'px';dragState.ghost.style.top=y+'px';
+ const r=$('dropBasket').getBoundingClientRect();
+ $('dropBasket').classList.toggle('drop-ready',x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);
+}
+document.addEventListener('pointermove',ev=>{
+ if(!dragState)return;
+ moveFruitGhost(ev.clientX,ev.clientY);
+},{passive:true});
+document.addEventListener('pointerup',ev=>{
+ if(!dragState||ev.pointerId!==dragState.pointerId)return;
+ const r=$('dropBasket').getBoundingClientRect();
+ const dropped=ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;
+ dragState.source.classList.remove('dragging');
+ dragState.ghost.remove();$('dropBasket').classList.remove('drop-ready');
+ const id=dragState.id;dragState=null;
+ if(dropped)addFruit(id);
+},{passive:true});
+document.addEventListener('pointercancel',ev=>{
+ if(!dragState||ev.pointerId!==dragState.pointerId)return;
+ dragState.source.classList.remove('dragging');dragState.ghost.remove();
+ dragState=null;$('dropBasket').classList.remove('drop-ready');
+});
+function addFruit(i){
+ if(marketTaskComplete)return;
+ clearHintHighlight();
+ speak(fruits[i].n);
+ const orders=currentOrder.multi||[currentOrder],needed=orders.find(o=>o.f===i);
+ if(!needed){showWrongFeedback('marketFeedback','Let’s find the fruits in the order!');return}
+ const already=basket.filter(x=>x===i).length;
+ if(already>=needed.n)return;
+ basket.push(i);updateBasket();
+ const total=basket.length;
+ $('marketCount').textContent=Array.from({length:total},(_,k)=>numberWords[k+1]).join(' · ')+'  ('+total+' fruits)';
+ const got=basket.reduce((acc,x)=>(acc[x]=(acc[x]||0)+1,acc),{});
+ const complete=orders.every(o=>(got[o.f]||0)===o.n);
+ const all=orders.reduce((n,o)=>n+o.n,0);
+
+ tone(520,.08);
+ if(complete){
+  marketTaskComplete=true;
+  celebrate();
+  $('marketFeedback').textContent='You got all '+all+'! Great job!';
+  correct();
+  marketTaskTimer=setTimeout(()=>{
+   marketScore++;$('marketScore').textContent=marketScore;marketTask++;
+   if(marketTask<3)loadMarketTask();else finishMarket();
+  },1800);
+ }else $('marketFeedback').textContent='Keep looking!';
+}
+function updateBasket(){
+ $('basketItems').innerHTML=basket.map(i=>`<span>${fruits[i].e}</span>`).join('');
+ document.querySelectorAll('#marketChoices .fruit').forEach(btn=>{
+  const i=Number(btn.id.split('-')[1]);
+  const need=(currentOrder.multi||[currentOrder]).find(o=>o.f===i);
+  const used=basket.filter(x=>x===i).length;
+  btn.disabled=!!(need&&used>=need.n);
+  btn.classList.toggle('chosen',!!(need&&used>=need.n));
+ });
+}
+function removeOneFruit(){
+ if(!basket.length)return;
+ if(marketTaskTimer){clearTimeout(marketTaskTimer);marketTaskTimer=null}
+ marketTaskComplete=false;
+ const removed=basket.pop();
+ updateBasket();
+ $('marketCount').textContent=basket.length?Array.from({length:basket.length},(_,k)=>numberWords[k+1]).join(' · ')+'  ('+basket.length+' fruits)':'0 fruits';
+ $('marketFeedback').textContent='Removed one fruit.';
+
+ tone(330,.08);
+}
+function finishMarket(){
+ $('marketProgress').style.width='100%';celebrate();
+ marketUnlocked=Math.max(marketUnlocked,Math.min(3,marketLevel+1));if(marketLevel===3)marketDone=true;
+ $('marketWinText').innerHTML=`You completed Fruit Market Level ${marketLevel}!<br>Great job! 🍎`;
+ renderLevels();show('marketWin');
+}
+function nextMarket(){if(marketLevel<3)startMarket(marketLevel+1);else{renderLevels();show('home')}}
+function startShape(level){
+ if(!teacherMode&&(!marketDone||level>shapeUnlocked))return;
+ shuffleFruitSet();
+ shapeLevel=level;shapeTask=0;shapeScore=0;shapeHintsLeft=2;updateHintCounter('shape');show('shapeGame');loadCompareTask();
+}
+function renderMix(counts){
+ return counts.map((n,i)=>Array.from({length:n},()=>`<span class="mix-fruit" aria-label="${fruits[i].n}">${fruits[i].e}</span>`).join('')).join('');
+}
+function targetCounts(d){
+ if(shapeLevel===1)return {left:d.left,right:d.right};
+ return {left:d.leftMix[d.target],right:d.rightMix[d.target]};
+}
+function loadCompareTask(){
+ clearHintHighlight();
+ const d=compareData[shapeLevel][shapeTask];
+ const counts=targetCounts(d);
+ const equal=counts.left===counts.right;
+ $('shapeLevelTag').textContent='Level '+shapeLevel;$('shapeTaskTag').textContent=(shapeTask+1)+' / 3';$('shapeScore').textContent=shapeScore;
+ $('shapeProgress').style.width=(shapeTask/3*100)+'%';
+ $('shapePrompt').textContent=shapeLevel===1
+  ? 'Which basket has more '+fruits[d.f].n+'?'
+  : 'Find the matching fruits in the picture and compare them!';
+ $('targetFruit').hidden=(shapeLevel===1);
+ if(shapeLevel>1){
+  $('targetFruitIcon').textContent=fruits[d.target].e;
+  $('targetFruitText').textContent='Where are there more '+fruits[d.target].n+'?';
+  $('leftFruits').innerHTML=renderMix(d.leftMix);
+  $('rightFruits').innerHTML=renderMix(d.rightMix);
+ }else{
+  $('leftFruits').innerHTML=Array.from({length:d.left},()=>`<span class="mix-fruit">${fruits[d.f].e}</span>`).join('');
+  $('rightFruits').innerHTML=Array.from({length:d.right},()=>`<span class="mix-fruit">${fruits[d.f].e}</span>`).join('');
+ }
+ $('leftBasket').disabled=false;$('rightBasket').disabled=false;
+ $('leftBasket').classList.remove('correct-choice');$('rightBasket').classList.remove('correct-choice');
+ $('sameChoiceRow').style.display=shapeLevel===1&&equal?'flex':'none';
+ $('shapeFeedback').textContent='';$('shapeFeedback').classList.remove('wrong-feedback');
+ speakComparePrompt();
+}
+function answerCompare(answer){
+ clearHintHighlight();
+ const d=compareData[shapeLevel][shapeTask];
+ const counts=targetCounts(d);
+ const equal=counts.left===counts.right;
+ const correctAnswer=equal?'same':(counts.left>counts.right?'left':'right');
+ if(answer===correctAnswer){
+  $('leftBasket').disabled=true;$('rightBasket').disabled=true;
+  if(answer==='left')$('leftBasket').classList.add('correct-choice');
+  if(answer==='right')$('rightBasket').classList.add('correct-choice');
+  $('shapeFeedback').textContent=answer==='same'?'🎉 Correct! They’re the same!':'🎉 Correct! This side has more!';
+
+  correct();celebrate();shapeScore++;$('shapeScore').textContent=shapeScore;
+  setTimeout(()=>{shapeTask++;if(shapeTask<3)loadCompareTask();else finishShape()},1500);
+ }else{
+  showWrongFeedback('shapeFeedback',shapeLevel===1?'That’s okay! Count the fruits one by one again.': 'That’s okay! Find and count the '+fruits[d.target].n+' again.');
+
+ }
+}
+function finishShape(){
+ $('shapeProgress').style.width='100%';celebrate();
+ shapeUnlocked=Math.max(shapeUnlocked,Math.min(3,shapeLevel+1));if(shapeLevel===3)shapeDone=true;
+ $('shapeWinText').innerHTML=`You compared the fruits!<br>Fantastic work! 🎉`;
+ renderLevels();show('shapeWin');
+}
+renderLevels();
+</script>
+</body>
+</html>
